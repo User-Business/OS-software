@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini‑Lab: Player de Música → Kernel (simulado) → Hardware</title>
+  <link rel="stylesheet" href="./styles/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Mini‑Lab: Player de Música → Kernel (simulado) → Hardware</h1>
+    <p>Fluxo: App do usuário faz <strong>syscalls</strong> → Kernel agenda/gerencia (processos, memória, cache, I/O) → “Hardware” (áudio, disco).</p>
+  </header>
+
+  <main class="grid">
+    <!-- APP / Usuário -->
+    <section class="card">
+      <h2>Player de Música (Aplicativo do Usuário)</h2>
+      <div class="body">
+        <div class="row">
+          <button class="btn" id="btnLoad">Carregar faixa</button>
+          <button class="btn" id="btnPlay">Play</button>
+          <button class="btn" id="btnPause">Pause</button>
+          <button class="btn" id="btnStop">Stop</button>
+          <span class="tag">Estado: <b id="state">idle</b></span>
+        </div>
+        <div class="row">
+          <span class="tag">Formato: <b>PCM 48 kHz</b></span>
+          <span class="tag">Buffer: <b>20 ms</b></span>
+        </div>
+        <div>
+          <p class="small">Buffer de saída (ALSA simulado):</p>
+          <progress id="bufLevel" value="0" max="100"></progress>
+          <div class="row">
+            <span class="tag">Underruns (XRUN): <b id="xruns">0</b></span>
+            <span class="tag">Buffers enfileirados: <b id="bufQueued">0</b></span>
+          </div>
+        </div>
+        <hr class="hr">
+        <div class="row">
+          <button class="btn" id="btnCpu">Gerar carga CPU (decoder)</button>
+          <button class="btn" id="btnOpenAgain">Reabrir faixa (testar cache)</button>
+        </div>
+        <p class="small">Demonstrações: (1) carregar → I/O & cache; (2) play → buffers PCM; (3) pausar/stop; (4) reabrir → cache <i>hit</i>.</p>
+      </div>
+    </section>
+
+    <!-- Kernel -->
+    <section class="card">
+      <h2>Kernel (simulado): Processos · Escalonador RR · Cache</h2>
+      <div class="body">
+        <div class="row">
+          <span class="tag">Timeslice: <b id="ts">40</b> ms</span>
+          <input id="timeslice" type="range" min="10" max="120" value="40" />
+          <button class="btn" id="btnSpawn">spawn processo</button>
+        </div>
+        <div class="list" id="procList"></div>
+        <hr class="hr">
+        <div class="row">
+          <span class="tag">PageCache: hit <b id="hit">0</b> · miss <b id="miss">0</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Memória · Disco · Logs -->
+    <section class="card">
+      <h2>Memória · Disco · Logs</h2>
+      <div class="body">
+        <div class="row">
+          <span class="tag">Páginas livres: <b id="freePages">–</b></span>
+          <span class="tag">Swap: <b id="swapCnt">0</b></span>
+          <button class="btn" id="btnAlloc">malloc(8 pág)</button>
+          <button class="btn" id="btnFree">free()</button>
+        </div>
+        <div class="list mono" id="memMap"></div>
+        <div class="log mono" id="log"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
